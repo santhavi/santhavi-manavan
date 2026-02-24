@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>College Event Registration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>College Event Registration</h2>
+
+        <form id="registrationForm">
+
+            <input type="text" name="name" placeholder="Student Name" required>
+
+            <input type="text" name="registerNumber" placeholder="Register Number" required>
+
+            <input type="email" name="email" placeholder="Email Address" required>
+
+            <select id="branch" name="branch" required>
+                <option value="">Select Branch</option>
+                <option value="BE">BE</option>
+                <option value="BTech">B.Tech</option>
+            </select>
+
+            <select id="department" name="department" required>
+                <option value="">Select Department</option>
+            </select>
+
+            <select id="event" name="event" required>
+                <option value="">Select Event</option>
+            </select>
+
+            <button type="submit">Register</button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+    <script>
+
+        const data = {
+
+            BE: {
+                "CSE": ["Hackathon", "AI Workshop", "Coding Contest"],
+                "ECE": ["Robotics Expo", "Embedded Systems Workshop"],
+                "EEE": ["Power Systems Seminar", "Circuit Debugging Contest"],
+                "Mechanical": ["CAD Competition", "Automobile Expo"]
+            },
+
+            BTech: {
+                "IT": ["Web Development Workshop", "Cyber Security Seminar"],
+                "AIDS": ["Machine Learning Bootcamp", "Data Analytics Contest"],
+                "Biotechnology": ["Bio Tech Seminar", "Research Poster Presentation"]
+            }
+
+        };
+
+        const branchSelect = document.getElementById("branch");
+        const deptSelect = document.getElementById("department");
+        const eventSelect = document.getElementById("event");
+
+        // Branch Change
+        branchSelect.addEventListener("change", function () {
+
+            deptSelect.innerHTML = '<option value="">Select Department</option>';
+            eventSelect.innerHTML = '<option value="">Select Event</option>';
+
+            if (data[this.value]) {
+                for (let dept in data[this.value]) {
+                    deptSelect.innerHTML += `<option value="${dept}">${dept}</option>`;
+                }
+            }
+        });
+
+        // Department Change
+        deptSelect.addEventListener("change", function () {
+
+            eventSelect.innerHTML = '<option value="">Select Event</option>';
+
+            const branch = branchSelect.value;
+
+            if (data[branch][this.value]) {
+                data[branch][this.value].forEach(event => {
+                    eventSelect.innerHTML += `<option value="${event}">${event}</option>`;
+                });
+            }
+        });
+
+        // Submit
+        document.getElementById("registrationForm").addEventListener("submit", async function (e) {
+
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const formObject = Object.fromEntries(formData);
+
+            const response = await fetch("/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formObject)
+            });
+
+            const result = await response.json();
+
+            const message = document.getElementById("message");
+            message.innerText = result.message;
+
+            if (result.status === "success") {
+                message.style.color = "green";
+                this.reset();
+                deptSelect.innerHTML = '<option value="">Select Department</option>';
+                eventSelect.innerHTML = '<option value="">Select Event</option>';
+            } else {
+                message.style.color = "red";
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
